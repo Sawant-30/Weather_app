@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Weather App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+    <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="api.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .refresh {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #333;
+            margin-top: 10px;
+        }
+
+        .spin {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Blink animation for the card */
+        .blink {
+            animation: blinkEffect 0.3s ease;
+        }
+
+        @keyframes blinkEffect {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card" id="weatherCard">
+            <h2><i class="fa fa-map-marker"></i><span id="location"></span></h2>
+            <h6 id="weather"></h6>
+            <h4><span id="temp"></span><sup>&deg;</sup>C</h4>
+            <img src="" id="icon">
+            <button onclick="getWeather()" class="refresh" id="refreshBtn">
+                <i class="fa fa-refresh" id="refreshIcon"></i>
+            </button>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js" crossorigin="anonymous"></script>
+    <script>
+        function getWeather() {
+            const city = "Mumbai";
+            const link = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=fc72e371dc0596cf32b11b7e2e29c768`;
+
+            const icon = document.getElementById('refreshIcon');
+            const button = document.getElementById('refreshBtn');
+            const card = document.getElementById('weatherCard');
+
+            // Start spin + blink
+            icon.classList.add('spin');
+            button.disabled = true;
+            card.classList.add('blink');
+
+            var request = new XMLHttpRequest();
+            request.open('GET', link, true);
+            request.onload = function () {
+                icon.classList.remove('spin');
+                button.disabled = false;
+
+                if (request.status >= 200 && request.status < 400) {
+                    var obj = JSON.parse(this.response);
+                    document.getElementById('weather').innerHTML = obj.weather[0].description;
+                    document.getElementById('location').innerHTML = obj.name;
+                    document.getElementById('temp').innerHTML = Math.round(obj.main.temp - 273.15);
+                    document.getElementById('icon').src = "https://openweathermap.org/img/w/" + obj.weather[0].icon + ".png";
+                } else {
+                    console.log("Weather data not available");
+                }
+
+                // Remove blink class after animation ends
+                setTimeout(() => {
+                    card.classList.remove('blink');
+                }, 300);
+            };
+            request.send();
+        }
+
+        // Load on page load
+        window.onload = getWeather;
+    </script>
+</body>
+</html>
